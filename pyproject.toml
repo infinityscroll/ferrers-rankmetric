@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ferrers-rankmetric"
+version = "0.1.0"
+description = "Exact binary Ferrers-diagram rank-metric code analysis"
+requires-python = ">=3.10"
+authors = [{name = "Jitendra Prajapati"}]
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.scripts]
+ferrers-check = "ferrers_rankmetric.cli:main"
+ferrers-search = "ferrers_rankmetric.search_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
