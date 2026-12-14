@@ -73,7 +73,7 @@ def analyse_certificate(
     code = BinaryFerrersCode(diagram, basis)
 
     declared_dimension = certificate.get("dimension")
-    if declared_dimension is not None and (
+    if "dimension" in certificate and (
         type(declared_dimension) is not int or declared_dimension != code.dimension
     ):
         raise ValueError("declared dimension does not match generator rank")
@@ -81,13 +81,14 @@ def analyse_certificate(
     distribution = code.rank_distribution(max_dimension=max_dimension)
     minimum_distance = next((rank for rank in distribution if rank > 0), None)
     declared_distance = certificate.get("minimum_nonzero_rank")
-    if declared_distance is not None and (
-        type(declared_distance) is not int or declared_distance != minimum_distance
+    if "minimum_nonzero_rank" in certificate and (
+        (declared_distance is not None and type(declared_distance) is not int)
+        or declared_distance != minimum_distance
     ):
         raise ValueError("declared minimum_nonzero_rank does not match enumeration")
 
     declared_distribution = certificate.get("rank_distribution")
-    if declared_distribution is not None:
+    if "rank_distribution" in certificate:
         if not isinstance(declared_distribution, dict):
             raise ValueError("rank_distribution must be a JSON object")
         expected: dict[int, int] = {}

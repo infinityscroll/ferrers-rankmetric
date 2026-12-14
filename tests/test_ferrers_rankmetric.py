@@ -102,6 +102,7 @@ class CodeTests(unittest.TestCase):
         self.assertEqual(code.dimension, 2)
         self.assertEqual(code.minimum_distance(), 3)
         self.assertIsNone(find_binary_code(FerrersDiagram((1, 1)), 2, 1))
+        self.assertIsNone(find_binary_code(FerrersDiagram((1,)), 10**9, 1))
         with self.assertRaises(SearchLimitExceeded):
             find_binary_code(diagram, 3, 2, max_dots=7)
         with self.assertRaises(SearchLimitExceeded):
@@ -131,11 +132,19 @@ class CertificateTests(unittest.TestCase):
         for change in (
             {"field": "F3"},
             {"dimension": 3},
+            {"dimension": None},
             {"minimum_nonzero_rank": 2},
+            {"minimum_nonzero_rank": None},
             {"rank_distribution": {"0": 1}},
+            {"rank_distribution": None},
         ):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 analyse_certificate({**source, **change})
+
+    def test_zero_code_may_declare_null_minimum_rank(self) -> None:
+        certificate = certificate_from_code(BinaryFerrersCode(FerrersDiagram((1,)), ()))
+        self.assertIsNone(certificate["minimum_nonzero_rank"])
+        self.assertIsNone(analyse_certificate(certificate)["minimum_nonzero_rank"])
 
     def test_target_distance_must_be_attained(self) -> None:
         source = load_certificate(ROOT / "examples/tiny_code.json")
@@ -153,7 +162,7 @@ class CertificateTests(unittest.TestCase):
         self.assertEqual(report["dimension"], 2)
         self.assertEqual(report["etzion_silberstein_values"], [4])
 
-    def test_search_cli_witness_and_exhaustive_absence(self) -> None:
+    def test_search_cli_witness_and_proved_absence(self) -> None:
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             self.assertEqual(search_main([
@@ -169,7 +178,16 @@ class CertificateTests(unittest.TestCase):
             ]), 0)
         absent = json.loads(output.getvalue())
         self.assertEqual(absent["found"], False)
-        self.assertEqual(absent["exhaustive"], True)
+        self.assertEqual(absent["nonexistence_proved"], True)
+        self.assertEqual(absent["proof_method"], "rank_ceiling")
+
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(search_main([
+                "--heights", "2,2", "--distance", "2", "--dimension", "3",
+            ]), 0)
+        self.assertEqual(json.loads(output.getvalue())["proof_method"],
+                         "singleton_bound")
 
     def test_search_cli_limit_never_reports_absence(self) -> None:
         output = io.StringIO()

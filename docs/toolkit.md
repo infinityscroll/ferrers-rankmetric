@@ -43,12 +43,14 @@ ferrers-search --heights 3,3,1,1 --distance 3 --dimension 2 > candidate.json
 ferrers-check candidate.json --distance 3
 ```
 
-If a full search finds no code, `ferrers-search` emits a JSON object with
-`found: false` and `exhaustive: true`; that object is **not** a generator
-certificate. Hitting `--max-dots` or `--max-nodes` instead exits with code 2
-and emits no JSON result. Thus a stopped search never masquerades as an
-exhaustive nonexistence result. This exhaustive routine is deliberately
-small-instance only.
+If a target is impossible, `ferrers-search` emits a JSON object with
+`found: false`, `nonexistence_proved: true`, and `proof_method` equal to
+`rank_ceiling`, `singleton_bound`, or `exhaustive_search`. That object is
+**not** a generator certificate. Hitting `--max-dots` or `--max-nodes`
+instead exits with code 2 and emits no JSON result. Thus a stopped search
+never masquerades as a nonexistence proof. The exhaustive routine is
+deliberately small-instance only; trivial rank or bound rejections do not
+need to enumerate candidates.
 
 The first integer in each generator tuple is the leftmost matrix column.
 Bit zero is the **top** row, so `0b101` places ones in the top and third rows
@@ -79,7 +81,7 @@ portable certificate. It applies the same default 20-generator enumeration
 cap as `rank_distribution`.
 
 ```bash
-ferrers-check certificate.json --distance 2
+ferrers-check certificate.json --distance 1
 ```
 
 Exact codeword enumeration costs exponential time in the generator dimension.
@@ -89,9 +91,10 @@ medium-instance verifier, not a scalable solver for arbitrary large codes.
 
 `find_binary_code(diagram, distance, dimension)` explores small F2-linear
 generator sets. It defaults to at most 12 diagram dots and 100,000 search
-nodes. A returned code is checked; `None` means the complete search found no
-such code. Exceeding either limit raises `SearchLimitExceeded`, **not**
-`None`, so an incomplete search cannot be confused with a nonexistence proof.
+nodes. A returned code is checked; `None` means a rank ceiling, the bound, or
+a completed search proves no such code exists. Exceeding either search limit
+raises `SearchLimitExceeded`, **not** `None`, so an incomplete search cannot
+be confused with a nonexistence proof.
 
 ## Bound convention
 

@@ -40,9 +40,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_dots=args.max_dots, max_nodes=args.max_nodes,
         )
         if code is None:
+            if args.distance > min(diagram.rows, diagram.columns):
+                proof_method = "rank_ceiling"
+            elif args.dimension > diagram.bound(args.distance):
+                proof_method = "singleton_bound"
+            else:
+                proof_method = "exhaustive_search"
             json.dump({
                 "found": False,
-                "exhaustive": True,
+                "nonexistence_proved": True,
+                "proof_method": proof_method,
                 "support_column_heights": list(diagram.heights),
                 "target_distance": args.distance,
                 "target_dimension": args.dimension,

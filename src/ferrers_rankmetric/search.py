@@ -25,12 +25,13 @@ def find_binary_code(
     max_dots: int = 12,
     max_nodes: int = 100_000,
 ) -> BinaryFerrersCode | None:
-    """Find a small F2-linear code, or prove absence within the full search.
+    """Find a small F2-linear code, or prove its absence.
 
     This enumerates candidate generator sets and verifies every new coset.
-    It is practical only on small diagrams. ``None`` means exhaustive
-    nonexistence; if a guard is hit, ``SearchLimitExceeded`` is raised instead
-    so an incomplete computation cannot be mistaken for a proof.
+    It is practical only on small diagrams. ``None`` means nonexistence by
+    a rank ceiling, the Singleton-type bound, or completed exhaustive search.
+    If a guard is hit, ``SearchLimitExceeded`` is raised instead so an
+    incomplete computation cannot be mistaken for a proof.
     """
 
     if not isinstance(diagram, FerrersDiagram):
@@ -43,14 +44,18 @@ def find_binary_code(
         raise ValueError("max_dots must be a nonnegative integer")
     if type(max_nodes) is not int or max_nodes < 1:
         raise ValueError("max_nodes must be a positive integer")
+    if dimension == 0:
+        return BinaryFerrersCode(diagram, ())
+    if distance > min(diagram.rows, diagram.columns):
+        return None
+    if dimension > diagram.dots:
+        return None
+    if dimension > diagram.bound(distance):
+        return None
     if diagram.dots > max_dots:
         raise SearchLimitExceeded(
             f"diagram has {diagram.dots} dots, above max_dots {max_dots}"
         )
-    if dimension == 0:
-        return BinaryFerrersCode(diagram, ())
-    if dimension > diagram.bound(distance):
-        return None
 
     valid: set[int] = set()
     for vector in range(1, 1 << diagram.dots):
